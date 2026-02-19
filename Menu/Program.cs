@@ -1,5 +1,6 @@
 using Menu.Data;
 using Microsoft.EntityFrameworkCore;
+using Menu.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,27 +10,31 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<MenuContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnectionString")));
 
+// Register global exception handler (IExceptionHandler)
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// Optional: ProblemDetails (useful for APIs)
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+// ? Use the global exception handler middleware ONCE
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
+app.UseStaticFiles();       // ? You should have this for MVC static files
 app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

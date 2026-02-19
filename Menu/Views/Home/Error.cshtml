@@ -1,0 +1,21 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container mt-4">
+    <h1 class="text-danger">Something went wrong</h1>
+    <p>An unexpected error occurred while processing your request.</p>
+
+    @if (Model?.RequestId != null)
+    {
+        <p>
+            <strong>Request ID:</strong>
+            <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        Back to Home
+    </a>
+</div>
